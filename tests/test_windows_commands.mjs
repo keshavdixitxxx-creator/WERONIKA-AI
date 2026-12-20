@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { parseWindowsCommand } from '../public/windows-commands.js';
+assert.deepEqual(parseWindowsCommand('Find file report.pdf'), {action:'search',query:'report.pdf'});
+assert.deepEqual(parseWindowsCommand('search for folder called holiday photos'), {action:'search',query:'holiday photos'});
+assert.deepEqual(parseWindowsCommand('turn volume up'), {action:'volume',direction:'up'});
+assert.deepEqual(parseWindowsCommand('decrease brightness'), {action:'brightness',direction:'down'});
+assert.deepEqual(parseWindowsCommand('type this: Hello world!'), {action:'type',text:'Hello world!'});
+assert.equal(parseWindowsCommand('write an essay about volume'), null);
+assert.equal(parseWindowsCommand('turn volume'), null);
+console.log('Windows command parsing checks passed');

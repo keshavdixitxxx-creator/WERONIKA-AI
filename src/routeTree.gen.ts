@@ -18,6 +18,7 @@ import { Route as ApiGmailSendRouteImport } from './routes/api/gmail/send'
 import { Route as ApiGmailStatusRouteImport } from './routes/api/gmail/status'
 import { Route as ApiPublicAnswerRouteImport } from './routes/api/public/answer'
 import { Route as ApiPublicBrainRouteImport } from './routes/api/public/brain'
+import { Route as ApiPublicWebSearchRouteImport } from './routes/api/public/web-search'
 import { Route as ApiGmailMessagesIndexRouteImport } from './routes/api/gmail/messages/index'
 import { Route as ApiGmailMessagesIdRouteImport } from './routes/api/gmail/messages/$id'
 
@@ -66,6 +67,11 @@ const ApiPublicBrainRoute = ApiPublicBrainRouteImport.update({
   path: '/api/public/brain',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWebSearchRoute = ApiPublicWebSearchRouteImport.update({
+  id: '/api/public/web-search',
+  path: '/api/public/web-search',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiGmailMessagesIndexRoute = ApiGmailMessagesIndexRouteImport.update({
   id: '/api/gmail/messages/',
   path: '/api/gmail/messages/',
@@ -87,6 +93,7 @@ export interface FileRoutesByFullPath {
   '/api/gmail/status': typeof ApiGmailStatusRoute
   '/api/public/answer': typeof ApiPublicAnswerRoute
   '/api/public/brain': typeof ApiPublicBrainRoute
+  '/api/public/web-search': typeof ApiPublicWebSearchRoute
   '/api/gmail/messages/$id': typeof ApiGmailMessagesIdRoute
   '/api/gmail/messages/': typeof ApiGmailMessagesIndexRoute
 }
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/api/gmail/status': typeof ApiGmailStatusRoute
   '/api/public/answer': typeof ApiPublicAnswerRoute
   '/api/public/brain': typeof ApiPublicBrainRoute
+  '/api/public/web-search': typeof ApiPublicWebSearchRoute
   '/api/gmail/messages/$id': typeof ApiGmailMessagesIdRoute
   '/api/gmail/messages': typeof ApiGmailMessagesIndexRoute
 }
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/api/gmail/status': typeof ApiGmailStatusRoute
   '/api/public/answer': typeof ApiPublicAnswerRoute
   '/api/public/brain': typeof ApiPublicBrainRoute
+  '/api/public/web-search': typeof ApiPublicWebSearchRoute
   '/api/gmail/messages/$id': typeof ApiGmailMessagesIdRoute
   '/api/gmail/messages/': typeof ApiGmailMessagesIndexRoute
 }
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/api/gmail/status'
     | '/api/public/answer'
     | '/api/public/brain'
+    | '/api/public/web-search'
     | '/api/gmail/messages/$id'
     | '/api/gmail/messages/'
   fileRoutesByTo: FileRoutesByTo
@@ -142,6 +152,7 @@ export interface FileRouteTypes {
     | '/api/gmail/status'
     | '/api/public/answer'
     | '/api/public/brain'
+    | '/api/public/web-search'
     | '/api/gmail/messages/$id'
     | '/api/gmail/messages'
   id:
@@ -155,6 +166,7 @@ export interface FileRouteTypes {
     | '/api/gmail/status'
     | '/api/public/answer'
     | '/api/public/brain'
+    | '/api/public/web-search'
     | '/api/gmail/messages/$id'
     | '/api/gmail/messages/'
   fileRoutesById: FileRoutesById
@@ -169,6 +181,7 @@ export interface RootRouteChildren {
   ApiGmailStatusRoute: typeof ApiGmailStatusRoute
   ApiPublicAnswerRoute: typeof ApiPublicAnswerRoute
   ApiPublicBrainRoute: typeof ApiPublicBrainRoute
+  ApiPublicWebSearchRoute: typeof ApiPublicWebSearchRoute
   ApiGmailMessagesIdRoute: typeof ApiGmailMessagesIdRoute
   ApiGmailMessagesIndexRoute: typeof ApiGmailMessagesIndexRoute
 }
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBrainRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/web-search': {
+      id: '/api/public/web-search'
+      path: '/api/public/web-search'
+      fullPath: '/api/public/web-search'
+      preLoaderRoute: typeof ApiPublicWebSearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/gmail/messages/': {
       id: '/api/gmail/messages/'
       path: '/api/gmail/messages'
@@ -265,6 +285,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGmailStatusRoute: ApiGmailStatusRoute,
   ApiPublicAnswerRoute: ApiPublicAnswerRoute,
   ApiPublicBrainRoute: ApiPublicBrainRoute,
+  ApiPublicWebSearchRoute: ApiPublicWebSearchRoute,
   ApiGmailMessagesIdRoute: ApiGmailMessagesIdRoute,
   ApiGmailMessagesIndexRoute: ApiGmailMessagesIndexRoute,
 }

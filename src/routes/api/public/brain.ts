@@ -7,6 +7,8 @@ import {
   BRAIN_MODEL,
   RESPONSES_URL,
   buildAutomationPlanInstructions,
+  buildOfficeDraftInstructions,
+  buildBillAnalysisInstructions,
   buildInstructions,
   buildGmailAssistInstructions,
   buildMemoryDigestInstructions,
@@ -48,6 +50,8 @@ type BrainInput = {
 function instructionsFor(
   input: Pick<BrainInput, "lang" | "addressName" | "task" | "persona" | "clientTime" | "image">,
 ) {
+  if (input.task === "bill-analysis") return buildBillAnalysisInstructions();
+  if (input.task === "office-draft") return buildOfficeDraftInstructions();
   if (input.task === "automation-plan") return buildAutomationPlanInstructions();
   if (input.task === "workspace-code") return buildWorkspaceCodeInstructions();
   if (input.task === "gmail-assist") return buildGmailAssistInstructions();

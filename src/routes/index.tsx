@@ -28,7 +28,7 @@ function Index() {
   // / serves the app directly without replacing the orb experience.
   return (
     <iframe
-      src="/weronika.html"
+      src="/weronika.html?v=studios-6-20261126"
       title="Weronika AI holographic orb assistant"
       allow="camera; microphone; autoplay; fullscreen; display-capture"
       className="fixed inset-0 h-full w-full border-0"

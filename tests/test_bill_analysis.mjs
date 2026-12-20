@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {parseBillRequest} from '../public/bill-analysis.js';
+assert.deepEqual(parseBillRequest('Analyze my electricity bill: usage 100 kWh; total ₹500'), {text:'usage 100 kWh; total ₹500'});
+assert.deepEqual(parseBillRequest('explain my bill'), {text:''});
+assert.equal(parseBillRequest('pay my electricity bill'), null);
+assert.equal(parseBillRequest('how can I lower my electricity bill'), null);
+const brain = readFileSync(new URL('../src/lib/brain-stream.server.ts', import.meta.url), 'utf8');
+const route = readFileSync(new URL('../src/routes/api/public/brain.ts', import.meta.url), 'utf8');
+assert.match(brain, /untrusted data/);
+assert.match(brain, /buildBillAnalysisInstructions/);
+assert.match(brain, /value === "bill-analysis"/);
+assert.match(route, /input.task === "bill-analysis"/);
+console.log('Bill analysis routing checks passed');
