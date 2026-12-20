@@ -36,6 +36,9 @@ from .web_intents import plan_local, url_for_system_open, wants_system_browser
 from .watch_intents import has_watch_intent, parse_watch_request
 from .workflow import MessagingError
 from .workspace import LocalWorkspace, WorkspaceError
+from .windows_controls import perform as perform_windows_control
+from .office_export import make_office
+from .web_search import search_web, WebSearchUnavailable
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 WEB_ROOT = REPO_ROOT / "public"
@@ -347,11 +350,11 @@ def make_handler(
                     if not self._require_loopback_host():
                         return
                     max_bytes = MAX_MEMORY_REQUEST_BYTES
-                elif path == "/api/open" or path.startswith("/api/apps/"):
+                elif path in {"/api/open", "/api/windows/control", "/api/office/export", "/api/public/web-search"} or path.startswith("/api/apps/"):
                     # Starting programs is only for the page this worker serves itself.
                     if not self._require_loopback_host():
                         return
-                    max_bytes = MAX_REQUEST_BYTES
+                    max_bytes = 100_000 if path == "/api/office/export" else MAX_REQUEST_BYTES
                 elif path in workspace_routes:
                     max_bytes = MAX_WORKSPACE_REQUEST_BYTES
                 else:
@@ -393,7 +396,28 @@ def make_handler(
                 }:
                     self._automation_stream(path, data)
                     return
-                if path == "/api/message":
+                if path == "/api/public/web-search":
+                    if not self.headers.get("Origin") or not self.headers.get("Content-Type", "").lower().startswith("application/json"):
+                        self._send_json(403, {"error": "Search requires a same-origin JSON request."})
+                        return
+                    try:
+                        result = search_web(data.get("query"))
+                    except WebSearchUnavailable as exc:
+                        self._send_json(502, {"error": str(exc)})
+                        return
+                elif path == "/api/office/export":
+                    if not self.headers.get("Origin") or not self.headers.get("Content-Type", "").lower().startswith("application/json"):
+                        self._send_json(403, {"error": "Export requires a same-origin JSON request."})
+                        return
+                    payload, mime = make_office(data)
+                    self._send_bytes(200, payload, mime)
+                    return
+                elif path == "/api/windows/control":
+                    if not self.headers.get("Origin") or not self.headers.get("Content-Type", "").lower().startswith("application/json"):
+                        self._send_json(403, {"error": "Windows controls require a same-origin JSON request."})
+                        return
+                    result = perform_windows_control(data)
+                elif path == "/api/message":
                     result = self._prepare(data)
                 elif path == "/api/recipient":
                     result = service.select_recipient(self._text(data, "draft_id"), self._text(data, "candidate_id"))

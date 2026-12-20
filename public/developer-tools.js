@@ -9,6 +9,7 @@
 // files the brain writes come back through `openDraftFiles` and open here as unsaved
 // drafts. Nothing is written to disk or run until the user chooses SAVE or RUN.
 import { HIGHLIGHT_LIMIT, highlightCode, languageForPath } from "./workspace-syntax.js";
+import { mountCreativeStudios } from "./creative-studios.js?v=studios-6-20261126";
 
 const WORKSPACE_STYLE = `
   /* Weronika Workspace: a VS Code layout in neon blue. Title bar with macOS traffic
@@ -476,7 +477,7 @@ const isSubsequence = (needle, haystack) => {
   return true;
 };
 
-export function mountDeveloperTools({ onPrompt = null } = {}) {
+export function mountDeveloperTools({ onPrompt = null, onBlueprint = null } = {}) {
   document.querySelectorAll(".devtools-launch").forEach((button) => button.remove());
   const style = document.createElement("style");
   style.textContent = WORKSPACE_STYLE;
@@ -581,6 +582,7 @@ export function mountDeveloperTools({ onPrompt = null } = {}) {
   // The Workspace is mounted beside <body>, not inside it: the orb page puts its theme
   // colour on <body> as a filter, and the Workspace keeps its own neon blue.
   document.documentElement.append(panel);
+  const studios = mountCreativeStudios(panel, onPrompt, onBlueprint);
 
   const $ = (selector) => panel.querySelector(selector);
   const $$ = (selector) => [...panel.querySelectorAll(selector)];
@@ -1975,6 +1977,7 @@ export function mountDeveloperTools({ onPrompt = null } = {}) {
   }
 
   function open() {
+    studios.showHome();
     panel.hidden = false;
     panel.classList.remove("minimised");
     syncOpenState();
@@ -1982,9 +1985,16 @@ export function mountDeveloperTools({ onPrompt = null } = {}) {
     applyView(openFiles.get(activePath)?.view);
     void refreshFiles();
     if (finePointer() && !panel.contains(document.activeElement))
-      (promptInput.closest(".agent-closed") ? panel : promptInput).focus({ preventScroll: true });
+      panel.focus({ preventScroll: true });
   }
   if (launch) launch.addEventListener("click", open);
+
+  function resumeWorkspace() {
+    panel.hidden = false;
+    panel.classList.remove("minimised");
+    syncOpenState();
+    panel.focus({ preventScroll: true });
+  }
 
   function closeWorkspace() {
     rememberView();
@@ -2397,6 +2407,7 @@ export function mountDeveloperTools({ onPrompt = null } = {}) {
       });
       drafts.push(file.path);
     }
+    studios.showCode();
     panel.hidden = false;
     panel.classList.remove("minimised");
     syncOpenState();
@@ -2534,6 +2545,7 @@ export function mountDeveloperTools({ onPrompt = null } = {}) {
 
   return {
     open,
+    resume: resumeWorkspace,
     close: closeWorkspace,
     getWorkspaceContext,
     openDraftFiles,

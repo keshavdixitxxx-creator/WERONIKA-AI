@@ -334,3 +334,71 @@ python -m unittest discover -s tests -v
 ```
 
 OpenDroid (`https://github.com/yashab-cyber/opendroid`) informed the contact-resolution and stepwise UI-verification ideas. It is an Android/Kotlin project; no OpenDroid source code is copied here.
+
+## Windows controls and Weronika Live
+
+Start the local worker with `start.bat` on the Windows 11 computer and use the
+local page it opens; the hosted web preview cannot control your PC. In chat or
+voice try “find file report.pdf”, “search for folder called photos”, “turn
+volume up”, “decrease brightness”, or “type this: Hello there”. File search
+opens Windows File Explorer search; results depend on Windows indexing. Volume
+moves in five Windows key steps; brightness moves 10 percentage points and
+requires a display supported by Windows WMI (external monitors often are not).
+The typing command displays the exact text for approval; after confirming, focus
+the intended document within five seconds. It types into the focused app, so do
+not use it for passwords, terminals, or sensitive fields. It does not submit a
+form. This initial version accepts only a single line and does not generate
+text automatically.
+
+Settings → **Weronika Live** uses the browser screen picker. After sharing, ask
+about the screen in chat or voice. A snapshot is sent to the configured cloud
+brain only with a screen question; stop sharing using the button or browser
+control. It is not continuous video/audio streaming and is not Gemini Live.
+Reply Watch, Call Watch, Skills and the mini-orb shortcuts have been removed
+from Settings; the worker's legacy APIs remain for compatibility. There is no
+outgoing WhatsApp/Telegram calling integration yet. Document editing, bookings,
+scheduled cloud workflows and calendar integrations are not supplied by these
+controls and must not be assumed complete.
+
+## AI document and spreadsheet drafts
+
+On the local page opened by `start.bat`, ask e.g. “create a document about my
+business plan” or “create a spreadsheet for my grocery budget”. The request is
+sent to the configured cloud brain; its output is displayed in chat for review.
+Use DOWNLOAD WORD or DOWNLOAD EXCEL to create a new `.docx` or `.xlsx` through
+the local worker. Nothing is written or uploaded before that click. Spreadsheet
+cells are plain text, not formulas, so check the output and add calculations in
+your spreadsheet app. Downloads do not use or modify a logged-in Google or
+Microsoft account and cannot edit an existing file. The hosted brain must be
+updated to the current version and configured with its gateway key; if it is
+not, drafting can fail without saving anything.
+
+## Grocery list and bill analysis
+
+Use text or voice to say “add milk and bread to my grocery list”, “show my
+grocery list”, “remove bread from my grocery list”, or “clear my grocery list”.
+Clearing requires the button confirmation; if the list changes before you
+confirm, ask again. The list is kept separately in this browser's local storage,
+not synced to other browsers or accounts, and is not removed by CLEAR MEMORY AND
+CHAT. If browser storage is blocked or cleared, it cannot be retained. List
+commands are handled locally and are not sent to the cloud brain.
+
+To analyze a bill, say or type `analyze my bill:`, followed by the bill text.
+Remove account numbers and other sensitive details first: the text is sent to
+the configured cloud brain. The brain summarizes the supplied data, checks
+arithmetic where possible, and flags missing information; verify its output
+against the actual bill. It does not access the account or pay anything. This
+mode requires a deployed cloud brain with the updated `bill-analysis` task.
+
+## Web search
+
+Ask in chat or voice, for example “search the web for black holes”, “search for
+latest AI news”, or “look up the history of India”. Weronika sends only your
+search words to Bing and shows up to six titles, snippets and source links in
+chat. Results are untrusted search snippets, not verified answers; open sources
+and check them. It does not automatically visit or follow instructions from the
+result pages. If the search service is blocked or unavailable, she offers a link
+to run the search in your browser. Search works for explicit search commands;
+ordinary conversations and local file searches are not automatically sent to a
+web provider. The local worker must be restarted after updating; hosted use
+requires deploying the updated `/api/public/web-search` route.

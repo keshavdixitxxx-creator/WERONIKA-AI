@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import {officeKind, parseOfficeDraft, officePreview} from '../public/office-drafts.js';
+assert.equal(officeKind('Create a spreadsheet for a grocery list'), 'spreadsheet');
+assert.equal(officeKind('write a report on trees'), 'document');
+assert.equal(officeKind('explain this spreadsheet'), null);
+const doc = parseOfficeDraft('{"kind":"document","title":"Test","paragraphs":["hello"]}', 'document');
+assert.equal(officePreview(doc), 'hello');
+const sheet = parseOfficeDraft('```json\n{"kind":"spreadsheet","title":"Test","rows":[["=1+1","2"]]}\n```', 'spreadsheet');
+assert.equal(officePreview(sheet), '=1+1 | 2');
+assert.throws(() => parseOfficeDraft('{"kind":"document","title":"Test","paragraphs":[1]}', 'document'));
+assert.throws(() => parseOfficeDraft('{"kind":"document","title":"Test","paragraphs":["hi"]}', 'spreadsheet'));
+console.log('Office draft parsing checks passed');

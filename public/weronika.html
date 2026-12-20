@@ -795,12 +795,11 @@
   <div class="hud hud-controls">
     <div class="hud-status sr-only" id="voiceLog" role="status" aria-live="polite"></div>
     <div class="orb-feature-launchers" aria-label="Weronika tools">
-      <button type="button" class="hud-btn orb-feature-btn" id="blueprintOpenBtn">◇ BLUEPRINT</button>
       <button type="button" class="hud-btn orb-feature-btn" id="workspaceOpenBtn">▣ WORKSPACE</button>
     </div>
     <section class="chat-panel" id="chatPanel" aria-label="Chat with Weronika">
       <div class="chat-panel-heading">WERONIKA · CHAT</div>
-      <div class="chat-guidance">Try: “Open Notepad.” · “Find India Gate on the map.” · “Play Kesariya on YouTube.” · “Set an alarm for 6:30 am.” · “Tell me the news.” · “Write an email to … about …” · “Send a WhatsApp message to Boss saying I’m on leave tomorrow.” · “Watch my Telegram chat with Boss.” · “Watch my screen.” Verify before anything is sent or posted. Calls are not supported.</div>
+      <div class="chat-guidance">Try: “Open Notepad.” · “Find India Gate on the map.” · “Play Kesariya on YouTube.” · “Set an alarm for 6:30 am.” · “Tell me the news.” · “Write an email to … about …” · “Send a WhatsApp message to Boss saying I’m on leave tomorrow.” · “Search the web for black holes.” · “Add milk and bread to my grocery list.” · “Find file report.” · “Turn volume up.” · “Type this: Hello.” · Start Weronika Live to ask about your screen. Verify before anything is sent or posted.</div>
       <div class="hud-status" id="chatLog" aria-live="polite"><div class="chat-message system" data-who="system">Chat: Weronika ready.</div></div>
       <div class="chat-input-row">
         <input id="chatInput" class="chat-input" placeholder="Type to Weronika..." autocomplete="off">
@@ -1021,28 +1020,17 @@
 
       <div class="settings-section">
         <div class="settings-section-title">AI Brain</div>
-        <div class="settings-status">The hosted brain can plan direct text messages for WhatsApp, Telegram, Instagram, Messenger, and X, and can prepare up to 10 public websites to open from this browser. Site opening needs only your click on OPEN ALL; messaging still needs start.bat and your sign-in in the local browser. Weronika shows the resolved contact and exact message for your confirmation. REPLY WATCH lets her read the chats you name and ask, or suggest a reply, when someone is left waiting — still with your confirmation before anything is typed. CALL WATCH asks you about each incoming call on the phone linked over a cable or on WhatsApp Web; hand one over and she answers, tells the caller she is your AI assistant, takes the message and hangs up. Hearing and speaking need the optional setup-calls.bat — until then she runs the same call in typed mode and says so. She never dials out, and Telegram has no calling on any surface she can reach.</div>
+        <div class="settings-status">The cloud brain helps with conversation and code drafts. Local Windows controls need the Python worker launched with start.bat on this computer. Screen sharing is optional. Account actions require review and confirmation.</div>
         <div class="settings-status" id="automationConnectionStatus">Checking for the local Python worker…</div>
       </div>
 
       <div class="settings-section">
-        <div class="settings-section-title">Tools</div>
+        <div class="settings-section-title">WERONIKA LIVE · screen companion</div>
         <div class="settings-controls">
-          <button type="button" class="hud-btn settings-mini-btn" id="watchOpenBtn" aria-pressed="false">◎ REPLY WATCH</button>
-          <button type="button" class="hud-btn settings-mini-btn" id="callOpenBtn" aria-pressed="false">☎ CALL WATCH</button>
-          <button type="button" class="hud-btn settings-mini-btn" id="skillsOpenBtn" aria-pressed="false">✧ SKILLS</button>
+          <button type="button" class="hud-btn settings-mini-btn" id="screenWatchBtn" aria-pressed="false">START WERONIKA LIVE</button>
         </div>
-        <div class="settings-status">Reply watch reads only the chats you name and asks before anything is sent. Call watch asks you about each incoming phone or WhatsApp call, and takes one only when you hand it over. Skills lists what runs on this computer, what each one needs, and the honest gaps.</div>
-      </div>
-
-      <div class="settings-section">
-        <div class="settings-section-title">Screen · mini orb</div>
-        <div class="settings-controls">
-          <button type="button" class="hud-btn settings-mini-btn" id="screenWatchBtn" aria-pressed="false">WATCH MY SCREEN</button>
-          <button type="button" class="hud-btn settings-mini-btn" id="miniOrbBtn" aria-pressed="false">MINI ORB</button>
-        </div>
-        <div class="settings-status" id="screenStatus" role="status" aria-live="polite">Weronika is not watching your screen.</div>
-        <div class="settings-hint">Say “watch my screen”, pick the screen or window in the browser's own dialog, then ask “what is this error?” or “explain this page”. A picture of the screen goes to the cloud brain only together with such a question, and is not kept. The mini orb is a small window that stays above your other windows (Chrome or Edge).</div>
+        <div class="settings-status" id="screenStatus" role="status" aria-live="polite">Screen sharing is off.</div>
+        <div class="settings-hint">Choose a screen or window to share, then ask Weronika what you are seeing. A snapshot is sent to the cloud brain only when you ask a screen question. Stop sharing at any time. This is question-based screen understanding, not continuous Gemini Live video.</div>
       </div>
 
       <div class="settings-section">
@@ -1134,6 +1122,7 @@
         <input type="file" id="memoryImportFile" accept="application/json,.json" hidden>
         <div class="settings-controls">
           <button type="button" class="hud-btn settings-mini-btn" id="clearChatBtn">CLEAR MEMORY AND CHAT</button>
+          <div class="settings-hint">Your grocery list is stored separately in this browser. Say “clear my grocery list” and confirm to erase it.</div>
         </div>
       </div>
 
@@ -1718,7 +1707,7 @@
     <div class="tech-frame"></div>
     <div class="tech-panel tech-panel-left">
       <div class="tech-head">
-        <div><div class="tech-kicker">WERONIKA · BLUEPRINT</div><div class="tech-title" id="techTitle">MODEL</div></div>
+        <div><div class="tech-kicker">WERONIKA · 3D MODEL STUDIO</div><div class="tech-title" id="techTitle">MODEL</div></div>
         <div class="tech-head-actions">
           <button type="button" class="tech-download" id="techDownloadModel" hidden>DOWNLOAD GLB</button>
           <button type="button" class="tech-download" id="techDownloadVrm" hidden title="Static VRM avatar: no skeleton, cannot be animated">DOWNLOAD VRM</button>
@@ -1769,7 +1758,12 @@
     import { UnrealBloomPass } from "https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/postprocessing/UnrealBloomPass.js";
     import { ShaderPass } from "https://cdn.jsdelivr.net/npm/three@0.185.1/examples/jsm/postprocessing/ShaderPass.js";
     import { createTechnicalController } from "/technical-viewer.js";
-    import { mountDeveloperTools } from "/developer-tools.js";
+    import { mountDeveloperTools } from "/developer-tools.js?v=studios-6-20261126";
+    import { parseWindowsCommand } from "/windows-commands.js";
+    import { officeKind, parseOfficeDraft, officePreview } from "/office-drafts.js";
+    import { parseGroceryCommand, createGroceryList } from "/grocery-list.js";
+    import { parseBillRequest } from "/bill-analysis.js";
+    import { parseWebSearch, safeWebResults, browserSearchFallback } from "/web-search.js";
     import { MEMORY_KEY, browserStorage, createMemory, describeAway } from "/weronika-memory.js";
     const developerTools = mountDeveloperTools({
       // A statement typed in the Workspace goes to the orb, like anything else said to
@@ -1777,6 +1771,7 @@
       // and remembers it. The files the brain returns open in the Workspace editor.
       onPrompt: async (prompt, workspaceContext, relay) =>
         relayWorkspaceStatement(prompt, workspaceContext, relay),
+      onBlueprint: () => openBlueprintFromWorkspace(),
     });
     import {
       sanitizeAddressName,
@@ -2760,13 +2755,13 @@
     const techModelUpload = document.getElementById("techModelUpload");
     const techPhotoUpload = document.getElementById("techPhotoUpload");
     const techUploadStatus = document.getElementById("techUploadStatus");
-    const blueprintOpenBtn = document.getElementById("blueprintOpenBtn");
     let latestBlueprintModel = null;
     let latestBlueprintVrm = null;
     let localBlueprintReady = false;
     let streamPresented = false;
     let assistantTurnToken = 0;
     let pendingSiteOpenUrls = null;
+    let pendingWebResults = null;
 
     // ---- memory -----------------------------------------------------------------
     // Weronika's memory lives on this device: in this browser's storage and, when the
@@ -3303,6 +3298,7 @@
       let gatewayError = null;
       let lastConnectionError = "";
       let blind = false;
+      let taskUnavailable = false;
       for (const url of targets) {
         try {
           const res = await fetchBrainOnce(url, payload, signal);
@@ -3310,6 +3306,11 @@
           // answer as if it had looked. Only an answer that says it looked is shown.
           if (payload.image && res.headers.get("x-weronika-vision") !== "1") {
             blind = true;
+            if (res.body && typeof res.body.cancel === "function") res.body.cancel().catch(() => {});
+            continue;
+          }
+          if (payload.task === "bill-analysis" && res.headers.get("x-weronika-task") !== payload.task) {
+            taskUnavailable = true;
             if (res.body && typeof res.body.cancel === "function") res.body.cancel().catch(() => {});
             continue;
           }
@@ -3337,6 +3338,7 @@
         }
       }
       if (gatewayError) return { error: gatewayError };
+      if (taskUnavailable) return { error: "The configured cloud brain has not been updated for bill analysis yet. Publish the latest app and try again; no bill was paid." };
       if (blind) {
         return {
           error: "My cloud brain has not been updated to look at pictures yet, so I will not guess what is on your screen. Publish the latest version of the web app, then ask again.",
@@ -3432,17 +3434,7 @@
           if (automationConnectionStatus) automationConnectionStatus.textContent = "Connected to this device’s local Python worker.";
           if (automationHudStatus) automationHudStatus.textContent = "connected";
           if (status.memory === true && !memoryMirrorReady) void syncMemoryMirror();
-          void loadWatchState();
-          startReplyWatchPolling();
-          // A call rings for twenty seconds or so, so call watching starts with the worker
-          // and keeps scanning whether or not the panel is open.
-          callState.available = status.call_watch === true;
-          if (status.call_watch !== true) {
-            callState.reason = "Call handling is not running in this worker. Restart it with start.bat, or check that it was not started with --no-calls.";
-          }
-          startCallWatchPolling();
-          void refreshCallPanel();
-          void refreshCallCapabilities();
+          // Retired watch features do not poll or monitor in the background.
           void readWorkerJson("/api/browse/capabilities", null).then((caps) => {
             if (browseCapsLine) browseCapsLine.textContent = browseCapabilityLabel(caps);
           });
@@ -3940,6 +3932,31 @@
       chatLog.scrollTop = chatLog.scrollHeight;
     }
 
+    function appendWebSearchResults(results) {
+      if (!chatLog || !results?.length) return;
+      const container = document.createElement("div");
+      container.className = "site-open-controls";
+      container.setAttribute("aria-label", "Web search results");
+      for (const item of results) {
+        const card = document.createElement("div");
+        card.className = "chat-message system";
+        const link = document.createElement("a");
+        link.href = item.url; link.target = "_blank"; link.rel = "noopener noreferrer";
+        link.textContent = item.title;
+        link.style.color = "#9bddff";
+        card.appendChild(link);
+        if (item.snippet) {
+          const snippet = document.createElement("div");
+          snippet.className = "chat-message-text";
+          snippet.textContent = item.snippet;
+          card.appendChild(snippet);
+        }
+        container.appendChild(card);
+      }
+      chatLog.appendChild(container);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
     function appendSiteOpenOptions(urls) {
       if (!chatLog) return;
       let message = chatLog.lastElementChild;
@@ -4078,11 +4095,18 @@
         (title) => `${title}, ${command.hindi || command.label} का ब्लूप्रिंट खोल रही हूँ। घुमाने के लिए खींचो, ज़ूम के लिए स्क्रॉल करो।`);
     }
 
+    let blueprintFromWorkspace = false;
+
     function returnToOrb() {
       if (sceneApi?.isTechnicalOpen()) sceneApi.closeTechnical();
       document.body.classList.remove("tech-mode");
       if (techOverlay) techOverlay.hidden = true;
       if (techLabels) techLabels.replaceChildren();
+      if (blueprintFromWorkspace) {
+        blueprintFromWorkspace = false;
+        if (techCloseBtn) { techCloseBtn.textContent = "← ORB"; techCloseBtn.setAttribute("aria-label", "Return to the orb"); }
+        developerTools.resume();
+      }
     }
 
     function closeTechnicalFromCommand(sourceText) {
@@ -4294,7 +4318,7 @@
       if (hasWatchIntent(message) && plan.intent === "open_sites" && watchSuspectUnsupportedPlan(message)) {
         watchForgetHistory(message);
         appendChat("system", "That reply looked like a misread of your watch request, so I discarded it. Retrying with the watch planner.", { banner: false });
-        return await runReplyWatchPlan(message, languageOverride);
+        return "Reply Watch has been retired. No chats are being monitored.";
       }
       if (plan.intent === "chat") {
         if (fromWorkspace) {
@@ -5225,7 +5249,7 @@
       const status = document.getElementById("screenStatus");
       const hudLine = document.getElementById("screenHudLine");
       if (watchButton) {
-        watchButton.textContent = watching ? "STOP WATCHING" : "WATCH MY SCREEN";
+        watchButton.textContent = watching ? "STOP WERONIKA LIVE" : "START WERONIKA LIVE";
         watchButton.setAttribute("aria-pressed", String(watching));
       }
       if (miniButton) {
@@ -6070,6 +6094,38 @@
       return false;
     }
 
+    async function createOfficeDraft(text, kind, languageOverride) {
+      keepTurnPrivate();
+      appendChat("system", "Preparing a draft with the cloud brain. Your request is sent to the brain; no signed-in account is accessed.", { banner: false });
+      const response = await callBuiltinBrain(text, null, languageOverride, { task: "office-draft", includeHistory: false });
+      if (!response || response.error) return (response && response.error) || "The cloud brain did not return a draft. Nothing was created.";
+      let draft;
+      try { draft = parseOfficeDraft(response, kind); }
+      catch (error) { return error.message; }
+      const full = `Draft: ${draft.title}\n\n${officePreview(draft)}\n\nReview the entire draft above. Download creates a new ${kind === "document" ? "Word (.docx)" : "Excel (.xlsx)"} file on this device. No Google or Microsoft account is accessed; spreadsheet cells are plain text, not formulas.`;
+      appendChat("assistant", full, { banner: false });
+      showAnswerBanner("Your draft is ready for review.");
+      speak("Your draft is ready for review. Use the download button when you are happy with it.");
+      streamPresented = true;
+      pendingChatActions = [{ label: kind === "document" ? "DOWNLOAD WORD" : "DOWNLOAD EXCEL", once: true, run: async () => {
+        let result;
+        try { result = await fetch("/api/office/export", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...draft, confirmed: true }), cache: "no-store" }); }
+        catch { throw new Error("Open Weronika using start.bat on your computer to download this file."); }
+        if (!result.ok) { const error = await result.json().catch(() => ({})); throw new Error(error.error || "Local export is unavailable. Open Weronika with start.bat and try again."); }
+        if (!(result.headers.get("content-type") || "").includes("application/vnd.openxmlformats-officedocument")) throw new Error("Local export is unavailable. Open Weronika with start.bat on your computer.");
+        const blob = await result.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        const safeName = draft.title.replace(/[^a-zA-Z0-9 _-]/g, "").trim().slice(0, 60) || "weronika-draft";
+        link.href = url; link.download = `${safeName}.${kind === "document" ? "docx" : "xlsx"}`; link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        return "Your reviewed draft was sent to your browser for download. Nothing was uploaded or shared.";
+      }}];
+      return full;
+    }
+
+    let groceryList = null;
+
     async function generateChatReply(message, languageOverride) {
       const responseToken = assistantTurnToken;
       const turn = currentTurn;
@@ -6079,6 +6135,76 @@
       };
       const text = String(message || "").trim();
       if (!text) return "I'm listening.";
+      const webQuery = parseWebSearch(text);
+      if (webQuery) {
+        if (webQuery.length > 300) return "Please shorten the search to 300 characters or less.";
+        appendChat("system", "Searching the web with Bing; your search words are sent to the provider.", { banner: false });
+        try {
+          const response = await fetch("/api/public/web-search", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: webQuery }), cache: "no-store" });
+          const data = await response.json().catch(() => ({}));
+          if (responseToken !== assistantTurnToken) return null;
+          if (!response.ok) {
+            if (response.status >= 500) {
+              pendingWebResults = browserSearchFallback(webQuery);
+              return "I couldn't retrieve search results here. Use the link below to run the search in your browser instead.";
+            }
+            return data.error || "Web search is unavailable right now. Please try again.";
+          }
+          const results = safeWebResults(data.results);
+          if (!results.length) {
+            pendingWebResults = browserSearchFallback(webQuery);
+            return "The search provider returned no results here. Try different words or open the search in your browser below.";
+          }
+          pendingWebResults = results;
+          return `Here are ${results.length} web results from Bing. These are search snippets, not verified facts; open the sources to check them.`;
+        } catch {
+          if (responseToken !== assistantTurnToken) return null;
+          pendingWebResults = browserSearchFallback(webQuery);
+          return "I couldn't retrieve search results here. Use the link below to run the search in your browser instead.";
+        }
+      }
+      const bill = parseBillRequest(text);
+      if (bill) {
+        keepPrivate();
+        if (!bill.text) return "Paste the relevant bill text after ‘analyze my bill:’. Remove account numbers and other private details first. I can explain the figures, but cannot access or pay your bill.";
+        if (bill.text.length > 7000) return "Please shorten the bill text to 7,000 characters or less. Remove account numbers and private details first.";
+        appendChat("system", "Sending the bill text you supplied to the cloud brain for analysis. No account is accessed and no payment is made.", { banner: false });
+        const result = await callBuiltinBrain(bill.text, null, languageOverride, { task: "bill-analysis", includeHistory: false });
+        if (!result || result.error) { markTurnFailed(); return (result && result.error) || "The cloud brain could not analyze the bill. Please try again."; }
+        return result;
+      }
+      const groceryCommand = parseGroceryCommand(text);
+      if (groceryCommand) {
+        keepPrivate();
+        try {
+          if (!groceryList) groceryList = createGroceryList();
+          const result = groceryList.apply(groceryCommand);
+          if (result.clearSnapshot) pendingChatActions = [{ label: "CLEAR GROCERY LIST", once: true, run: () => groceryList.confirmClear(result.clearSnapshot) }];
+          return result.message;
+        } catch (error) { return error instanceof Error ? error.message : "The grocery list could not be updated."; }
+      }
+      const requestedOfficeKind = officeKind(text);
+      if (requestedOfficeKind) return await createOfficeDraft(text, requestedOfficeKind, languageOverride);
+      const windowsCommand = parseWindowsCommand(text);
+      if (windowsCommand) {
+        keepPrivate();
+        const runWindows = async (command) => {
+          let response;
+          try {
+            response = await fetch("/api/windows/control", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(command), cache: "no-store" });
+          } catch { throw new Error("Open Weronika with start.bat on your Windows computer to use local controls."); }
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || "The Windows worker is unavailable. Open Weronika using start.bat on your Windows computer.");
+          return data.message;
+        };
+        if (windowsCommand.action === "type") {
+          if (windowsCommand.text.length > 2000 || /[\r\n\t]/.test(windowsCommand.text)) return "Please provide a single line of up to 2000 characters to type.";
+          pendingChatActions = [{ label: "CONFIRM TYPING", once: true, run: () => runWindows({ ...windowsCommand, confirmed: true }) }];
+          return `Please review this exact text: “${windowsCommand.text}”. After you confirm, you have 5 seconds to focus the intended document. It will be typed wherever the cursor is, so avoid passwords, terminals, and messages you do not want to send.`;
+        }
+        try { return await runWindows(windowsCommand); }
+        catch (error) { return error instanceof Error ? error.message : "The Windows control failed."; }
+      }
       try {
         const pending = await continuePendingAutomation(text);
         if (pending.handled) {
@@ -6133,7 +6259,7 @@
       }
       if (hasWatchIntent(text)) {
         keepPrivate();
-        return await runReplyWatchPlan(text, languageOverride);
+        return "Reply Watch has been retired. No chats are being monitored.";
       }
       if (pendingBrowserTask) {
         if (BROWSE_CONFIRM_RE.test(text)) return (await runBrowserTask("/api/task/approve", { task_id: pendingBrowserTask.task_id, confirmation: "confirm" }))?.result || "Approved.";
@@ -7012,6 +7138,10 @@
             } else {
               appendChat('assistant', reply, { banner: false, replace: true });
             }
+            if (pendingWebResults) {
+              appendWebSearchResults(pendingWebResults);
+              pendingWebResults = null;
+            }
             if (pendingSiteOpenUrls) {
               appendSiteOpenOptions(pendingSiteOpenUrls);
               pendingSiteOpenUrls = null;
@@ -7170,6 +7300,7 @@
       const responseToken = ++assistantTurnToken;
       const turn = beginTurn(options.source === "voice" || options.source === "wake" ? "voice" : "chat");
       pendingSiteOpenUrls = null;
+      pendingWebResults = null;
       pendingChatActions = null;
       if (brainAbort) brainAbort.abort();
       appendChat('user', String(options.displayText || text));
@@ -7188,6 +7319,10 @@
         speak(reply);
       } else {
         appendChat('assistant', reply, { banner: false, replace: true });
+      }
+      if (pendingWebResults) {
+        appendWebSearchResults(pendingWebResults);
+        pendingWebResults = null;
       }
       if (pendingSiteOpenUrls) {
         appendSiteOpenOptions(pendingSiteOpenUrls);
@@ -8126,11 +8261,14 @@
         techUploadStatus.textContent = "AI 3D generation is local-only. Open Weronika with weronika-py/start.bat, then install setup-blueprint.bat. Relief preview is still available here.";
       }
     }
-    if (blueprintOpenBtn) blueprintOpenBtn.addEventListener("click", () => {
+    function openBlueprintFromWorkspace() {
+      blueprintFromWorkspace = true;
+      developerTools.close();
+      if (techCloseBtn) { techCloseBtn.textContent = "← ALL STUDIOS"; techCloseBtn.setAttribute("aria-label", "Return to studio chooser"); }
       const meta = sceneApi.openTechnical("machine", "Machine", false);
       renderTechnical(meta);
-      refreshBlueprintCapabilities();
-    });
+      void refreshBlueprintCapabilities();
+    }
     if (techVrmUpload) techVrmUpload.addEventListener("change", async () => {
       const file = techVrmUpload.files?.[0];
       if (!file) return;
