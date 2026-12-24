@@ -1,3 +1,4 @@
+import { AI_SERVICES, handoffNotice, copyHandoffPrompt, openHandoff } from "./ai-handoff.js";
 // Creative surfaces are deliberately local-first. The existing cloud brain is used
 // for prototype code, not advertised as an image, video, audio or 3D model.
 export function mountCreativeStudios(panel, onPrompt, onBlueprint) {
@@ -113,6 +114,31 @@ export function mountCreativeStudios(panel, onPrompt, onBlueprint) {
     renderFiles();
     if(id === 'mix') { const notes=document.createElement('textarea'); notes.setAttribute('aria-label','Project notes'); notes.placeholder='Sketch your game, slides, spreadsheet or document idea here…'; try { notes.value=localStorage.getItem('weronika.creative.notes') || ''; } catch {} notes.oninput=()=>{try{localStorage.setItem('weronika.creative.notes',notes.value)}catch{}}; tools.append(notes); }
     const ask=surface.querySelector('.creative-ask'), prompt=surface.querySelector('.creative-agent textarea'), answer=surface.querySelector('.creative-answer');
+    if (AI_SERVICES[id] && id !== 'chat') {
+      const service = AI_SERVICES[id];
+      const note = surface.querySelector('.creative-note');
+      note.textContent = `Make media with ${service.name}, then upload your downloaded result to this studio. Nothing is sent automatically; sign-in, limits or charges may apply. Or use the button below for a code prototype.`;
+      prompt.setAttribute('aria-label', 'Describe your idea');
+      prompt.placeholder = 'Describe the media or prototype you want…';
+      const handoff = document.createElement('div');
+      handoff.className = 'creative-handoff';
+      const status = document.createElement('div');
+      status.className = 'creative-answer';
+      status.setAttribute('role', 'status');
+      const copy = document.createElement('button');
+      copy.type = 'button'; copy.className = 'creative-button'; copy.textContent = 'Copy request';
+      copy.onclick = async () => {
+        const text = prompt.value.trim();
+        if (!text) { status.textContent = 'Write your request first.'; return; }
+        try { await copyHandoffPrompt(text); status.textContent = 'Copied. Paste it in the service; download the result and upload it here.'; }
+        catch (error) { status.textContent = error.message || 'Could not copy. Select your request and copy it manually.'; }
+      };
+      const open = document.createElement('button');
+      open.type = 'button'; open.className = 'creative-button'; open.textContent = `Open ${service.name} ↗`;
+      open.onclick = () => { openHandoff(id); status.textContent = handoffNotice(id); };
+      handoff.append(copy, open, status);
+      ask.before(handoff);
+    }
     ask.onclick=async()=>{ const text=prompt.value.trim(); if(!text)return; if(typeof onPrompt !== 'function'){answer.textContent='Cloud brain is not available in this session.';return;} ask.disabled=true; answer.textContent='Sending to the cloud brain…'; try { const reply=await onPrompt(`Create a code prototype for this ${name} idea: ${text}`, [], {}); answer.textContent=String(reply || 'No response received.'); } catch { answer.textContent='Could not reach the cloud brain. Please try again.'; } finally {ask.disabled=false;} };
   }
   function showHome() {

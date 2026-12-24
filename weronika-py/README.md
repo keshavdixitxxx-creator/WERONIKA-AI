@@ -402,3 +402,62 @@ to run the search in your browser. Search works for explicit search commands;
 ordinary conversations and local file searches are not automatically sent to a
 web provider. The local worker must be restarted after updating; hosted use
 requires deploying the updated `/api/public/web-search` route.
+
+## Reviewed browser agent
+
+On your own computer, start `start.bat` (or `python start.py --open-browser`) and
+keep the worker running. In text or voice say, for example, “automate search
+for black holes, open the first result, then read the page”. The request goes
+to the configured cloud brain for a bounded browser plan. Weronika shows the
+steps and waits for **START REVIEWED PLAN** (or a spoken/typed “confirm”) before
+opening anything. You can cancel instead. Browser progress and any page excerpt
+appear in chat. Page text is untrusted and is not treated as instructions.
+
+Supported actions are searching, opening public sites and the first search
+result, reading a visible page, playing a YouTube result, and preparing a
+supported comment/reply/like/subscribe. For account actions, confirm once to
+prepare, inspect the visible page and exact draft, and confirm again to submit.
+Cancel is available while a plan or action is paused. It cannot interrupt an
+in-progress step or undo an already completed browser action. Tasks expire after 15 minutes. Browser sessions use Weronika's own
+persistent browser profile; sign in there yourself when needed, and never tell
+Weronika passwords, one-time codes, or payment details.
+
+This is a reviewed browser-task foundation, not full Skyvern: it cannot operate
+arbitrary desktop applications, solve CAPTCHAs, submit arbitrary forms, make
+bookings or payments, or adapt autonomously to all sites. Some UI actions rely
+on site layouts and can fail safely. The hosted preview cannot control your
+computer: run the local worker on the same device, and ensure the configured
+cloud brain is available.
+
+### Desktop control foundation (not yet connected)
+
+`weronika_agent.desktop_control` contains an experimental, adapter-based session
+primitive. Each capture permits one short-lived proposal, and executing that
+proposal requires an explicit, single-use approval. A new capture or stopping the
+session revokes pending work. Supported primitives are a left click, limited
+single-key presses and short text; there is no shell execution. Stop cannot
+interrupt an adapter operation already in progress.
+
+This is **not yet a working desktop agent**: there is no Windows adapter,
+HTTP endpoint, user interface, model/vision integration or voice routing for it.
+The current tests use a fake desktop. A future integration must obtain explicit
+consent before capturing or sending screenshots to a cloud service, display the
+full action for approval, and secure any local interface. Screens and typed text
+may contain private data, and screen coordinates or focus can change between
+capture and execution; approval alone does not prevent those risks.
+
+### External AI handoffs
+
+At startup Weronika attempts to open Gemini, Suno and Meta AI once per browser
+tab session. Browsers can block automatic tabs; the AI Companions panel provides
+individual links. The orb recognizes common English requests to generate an
+image, song or video and offers buttons to copy the request and open the service. Image,
+Song and Video studios offer the same manual handoff and let you upload a
+file downloaded from the service for local preview. If a normal cloud-brain
+chat fails, the orb also offers a manual ChatGPT handoff. No prompt, chat
+history, or file is sent to these sites by Weronika: you choose whether to copy
+and paste it yourself. Service availability, sign-in, free usage and charges are
+controlled by each provider. This is not an automatic integration: Weronika
+cannot read other tabs or fetch generated results from them. Her current cloud
+brain provides text/code, not native media generation. The English intent
+recognizer is deliberately conservative and can miss or misclassify requests.

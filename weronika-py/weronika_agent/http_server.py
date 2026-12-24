@@ -346,7 +346,14 @@ def make_handler(
                     "/api/workspace/browser/activate",
                     "/api/workspace/browser/close",
                 }
-                if path == "/api/memory":
+                if path in {"/api/task/prepare", "/api/task/begin", "/api/task/approve", "/api/task/cancel"}:
+                    if not self._require_loopback_host():
+                        return
+                    if not self.headers.get("Origin") or not self.headers.get("Content-Type", "").lower().startswith("application/json"):
+                        self._send_json(403, {"error": "Browser agent requires a same-origin JSON request."})
+                        return
+                    max_bytes = MAX_REQUEST_BYTES
+                elif path == "/api/memory":
                     if not self._require_loopback_host():
                         return
                     max_bytes = MAX_MEMORY_REQUEST_BYTES
@@ -377,6 +384,8 @@ def make_handler(
                     "/api/open",
                     "/api/apps/music",
                     "/api/task/start",
+                    "/api/task/prepare",
+                    "/api/task/begin",
                     "/api/task/approve",
                     "/api/task/cancel",
                     "/api/task/retry",
@@ -702,13 +711,17 @@ def make_handler(
                 if skills is not None:
                     skills.mark_used("browse")
                 return {"stage": "done", "result": detail, "steps": [], "outcomes": [], "pending": None}
+            if path == "/api/task/prepare":
+                return tasks.prepare(data, progress=progress).to_dict()
+            if path == "/api/task/begin":
+                return tasks.begin(self._text(data, "task_id"), self._text(data, "confirmation"), progress=progress).to_dict()
             if path == "/api/task/start":
                 if skills is not None:
                     skills.mark_used("browse")
                 task = tasks.start(data, progress=progress)
                 return task.to_dict()
             if path == "/api/task/approve":
-                phrase = self._text(data, "confirmation") or "confirm"
+                phrase = self._text(data, "confirmation")
                 task = tasks.approve(self._text(data, "task_id"), phrase, progress=progress)
                 return task.to_dict()
             if path == "/api/task/retry":

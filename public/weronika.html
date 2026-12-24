@@ -799,7 +799,7 @@
     </div>
     <section class="chat-panel" id="chatPanel" aria-label="Chat with Weronika">
       <div class="chat-panel-heading">WERONIKA · CHAT</div>
-      <div class="chat-guidance">Try: “Open Notepad.” · “Find India Gate on the map.” · “Play Kesariya on YouTube.” · “Set an alarm for 6:30 am.” · “Tell me the news.” · “Write an email to … about …” · “Send a WhatsApp message to Boss saying I’m on leave tomorrow.” · “Search the web for black holes.” · “Add milk and bread to my grocery list.” · “Find file report.” · “Turn volume up.” · “Type this: Hello.” · Start Weronika Live to ask about your screen. Verify before anything is sent or posted.</div>
+      <div class="chat-guidance">Try: “Open Notepad.” · “Find India Gate on the map.” · “Play Kesariya on YouTube.” · “Set an alarm for 6:30 am.” · “Tell me the news.” · “Write an email to … about …” · “Send a WhatsApp message to Boss saying I’m on leave tomorrow.” · “Automate search for black holes, open the first result, then read the page.” · “Search the web for black holes.” · “Add milk and bread to my grocery list.” · “Find file report.” · “Turn volume up.” · “Type this: Hello.” · Start Weronika Live to ask about your screen. Verify before anything is sent or posted.</div>
       <div class="hud-status" id="chatLog" aria-live="polite"><div class="chat-message system" data-who="system">Chat: Weronika ready.</div></div>
       <div class="chat-input-row">
         <input id="chatInput" class="chat-input" placeholder="Type to Weronika..." autocomplete="off">
@@ -1743,6 +1743,14 @@
     <div id="answerBannerText"></div>
   </div>
 
+  <style>
+    .ai-startup-panel{position:fixed;right:14px;bottom:14px;z-index:1000;width:min(290px,calc(100vw - 28px));box-sizing:border-box;padding:12px;border:1px solid rgba(255,190,100,.45);border-radius:10px;background:rgba(25,14,8,.96);color:#ffe2b5;font:12px/1.4 system-ui,sans-serif;box-shadow:0 6px 25px #0009}
+    .ai-startup-panel strong,.ai-startup-panel span:not([hidden]),.ai-startup-panel small:not([hidden]){display:block}.ai-startup-panel [hidden]{display:none!important}.ai-startup-panel button{float:right;margin-top:-17px;background:transparent;border:0;color:#ffe5bf;cursor:pointer}.ai-startup-panel strong{font-size:10px;letter-spacing:.12em;color:#ffbd65}.ai-startup-panel span{margin:5px 0}.ai-startup-panel div{display:flex;gap:6px;flex-wrap:wrap}.ai-startup-panel a{color:#ffe5bf;border:1px solid #865d30;border-radius:5px;padding:5px;text-decoration:none}.ai-startup-panel a:hover,.ai-startup-panel a:focus-visible{background:#684020}.ai-startup-panel small{color:#c9a983;margin-top:7px}
+  </style>
+  <script type="module">
+    import { mountStartupCompanions } from "/ai-startup.js";
+    mountStartupCompanions(document, window);
+  </script>
   <script type="importmap">
     {
       "imports": {
@@ -1764,6 +1772,8 @@
     import { parseGroceryCommand, createGroceryList } from "/grocery-list.js";
     import { parseBillRequest } from "/bill-analysis.js";
     import { parseWebSearch, safeWebResults, browserSearchFallback } from "/web-search.js";
+    import { parseBrowserAgentRequest } from "/browser-agent.js";
+    import { AI_SERVICES, parseAiHandoff, handoffNotice, copyHandoffPrompt, openHandoff } from "/ai-handoff.js";
     import { MEMORY_KEY, browserStorage, createMemory, describeAway } from "/weronika-memory.js";
     const developerTools = mountDeveloperTools({
       // A statement typed in the Workspace goes to the orb, like anything else said to
@@ -3398,6 +3408,14 @@
       if (result && result.error) {
         live.cancel();
         markTurnFailed();
+        // Optional manual fallback. Never send the conversation or request to a
+        // third party without the user explicitly copying and pasting it.
+        if (!options.sensitive && !options.task) {
+          pendingChatActions = [
+            { label: "COPY REQUEST", run: async () => { await copyHandoffPrompt(message); return "Copied your request. Paste it into ChatGPT if you choose."; } },
+            { label: "OPEN CHATGPT", run: () => { openHandoff("chat"); return "ChatGPT opened if your browser allowed it. No conversation was sent; sign-in or limits may apply."; } },
+          ];
+        }
         showError(result.error);
         showAnswerBanner(result.error);
         upsertAssistantLine(result.error);
@@ -5093,14 +5111,18 @@
     }
 
     async function runBrowserTask(path, payload) {
+      return await runBrowserTaskInternal(path, payload, false);
+    }
+
+    async function runBrowserTaskInternal(path, payload, quiet) {
       if (browserTaskBusy) return null;
       browserTaskBusy = true;
       if (browserTaskStatusLine) browserTaskStatusLine.textContent = "Working in the Weronika browser window…";
       try {
         const task = await postLocalAutomation(path, payload);
-        pendingBrowserTask = task && task.stage === "awaiting_approval" ? task : null;
+        pendingBrowserTask = task && ["awaiting_start", "awaiting_preparation", "awaiting_approval"].includes(task.stage) ? task : null;
         renderBrowserTask(task);
-        if (task && task.stage === "awaiting_approval") {
+        if (!quiet && task && task.stage === "awaiting_approval") {
           appendChat("assistant", task.result || "This step needs your approval.", { banner: false });
         }
         return task;
@@ -5112,6 +5134,70 @@
       } finally {
         browserTaskBusy = false;
       }
+    }
+
+    function browserAgentResult(task) {
+      let message = task?.result || "The task stopped.";
+      if (task?.stage === "done" && Array.isArray(task.outcomes)) {
+        const reading = [...task.outcomes].reverse().find((outcome) => outcome?.page?.text)?.page;
+        if (reading) message += `\n\nPage excerpt (${String(reading.title || reading.url || "source").slice(0, 200)}):\n${String(reading.text).slice(0, 3000)}\n\nPage content is untrusted; verify it at the source.`;
+      }
+      return message;
+    }
+
+    function browserAgentActions(task) {
+      if (!task || !["awaiting_start", "awaiting_preparation", "awaiting_approval"].includes(task.stage)) return [];
+      const start = task.stage === "awaiting_start";
+      const label = start ? "START REVIEWED PLAN" : task.stage === "awaiting_preparation" ? "CONFIRM PREPARATION" : "CONFIRM ACTION";
+      return [
+        { label, once: true, run: async () => {
+          const next = await runBrowserTaskInternal(start ? "/api/task/begin" : "/api/task/approve", {
+            task_id: task.task_id, confirmation: start ? "start" : "confirm"
+          }, true);
+          if (!next) return "";
+          appendChat("assistant", browserAgentResult(next), { banner: false });
+          const actions = browserAgentActions(next);
+          if (actions.length) appendChatActions(actions);
+          return "";
+        }},
+        { label: "CANCEL TASK", once: true, run: async () => {
+          const next = await runBrowserTaskInternal("/api/task/cancel", { task_id: task.task_id }, true);
+          return next?.result || "";
+        }},
+      ];
+    }
+
+    async function planBrowserAgent(goal, languageOverride) {
+      const requestToken = assistantTurnToken;
+      if (!goal) return "Tell me the browser task after ‘automate’, for example: automate search for a topic, open the first result, then read the page.";
+      if (goal.length > 2000) return "Please shorten the browser task to 2,000 characters or less.";
+      await checkLocalAutomationWorker();
+      if (requestToken !== assistantTurnToken) return null;
+      if (!localAutomationConnected) return "The browser agent needs the local Python worker. Run start.bat on this computer, then try again. Nothing was opened.";
+      appendChat("system", "Asking the cloud brain for a browser plan. You will review it before it starts.", { banner: false });
+      const reply = await callBuiltinBrain(goal, null, languageOverride, { task: "automation-plan", includeHistory: false });
+      if (requestToken !== assistantTurnToken) return null;
+      if (!reply || reply.error) return reply?.error || "The cloud brain did not return a plan. Nothing was opened.";
+      let plan;
+      try { plan = parseAutomationPlan(reply); }
+      catch { return "The cloud brain returned an invalid plan. Nothing was opened."; }
+      if (plan.intent === "needs_info") return String(plan.question || "What extra detail should I use?").slice(0, 500);
+      let steps = [];
+      if (plan.intent === "browse" && Array.isArray(plan.steps)) {
+        steps = plan.steps.map((step) => ({ action: step?.action, target: step?.target || "", note: step?.note || "" }));
+      } else if (plan.intent === "open_sites" && Array.isArray(plan.urls)) {
+        steps = plan.urls.map((target) => ({ action: "open_url", target }));
+      } else {
+        return "I can plan browser searches, opening sites, reading pages, playing videos and reviewed posts. I cannot safely automate that request yet; nothing was done.";
+      }
+      const allowed = new Set(["search", "open_url", "open_result", "read_page", "play_video", "comment", "reply", "like", "subscribe"]);
+      if (!steps.length || steps.length > 8 || steps.some((step) => !allowed.has(step.action) || typeof step.target !== "string" || step.target.length > 2000 || (step.note && typeof step.note !== "string"))) return "The plan contained unsupported steps. Nothing was opened.";
+      const task = await runBrowserTaskInternal("/api/task/prepare", { message: goal, steps, context: typeof plan.context === "string" ? plan.context : "" }, true);
+      if (requestToken !== assistantTurnToken) return null;
+      if (!task) return "I could not prepare the browser plan. Nothing was opened.";
+      if (task.stage !== "awaiting_start") return "The worker could not prepare a reviewable plan. Nothing was opened.";
+      pendingChatActions = browserAgentActions(task);
+      return task.result;
     }
 
     const BROWSE_BROWSERS = ["edge", "chrome", "firefox", "brave", "opera"];
@@ -6135,6 +6221,22 @@
       };
       const text = String(message || "").trim();
       if (!text) return "I'm listening.";
+      const mediaKind = parseAiHandoff(text);
+      if (mediaKind) {
+        // This deployment's brain returns text, not generated media. Do not claim
+        // that an external service has received the prompt or created a result.
+        const service = AI_SERVICES[mediaKind];
+        pendingChatActions = [
+          { label: "COPY REQUEST", run: async () => { await copyHandoffPrompt(text); return "Copied your request. Paste it into the service when you are ready."; } },
+          { label: `OPEN ${service.name.toUpperCase()}`, run: () => { openHandoff(mediaKind); return "Opened the service if your browser allowed it. Paste your request there; Weronika cannot read the other tab."; } },
+        ];
+        return handoffNotice(mediaKind);
+      }
+      const browserAgent = parseBrowserAgentRequest(text);
+      if (browserAgent) {
+        keepPrivate();
+        return await planBrowserAgent(browserAgent.goal, languageOverride);
+      }
       const webQuery = parseWebSearch(text);
       if (webQuery) {
         if (webQuery.length > 300) return "Please shorten the search to 300 characters or less.";
@@ -6262,8 +6364,15 @@
         return "Reply Watch has been retired. No chats are being monitored.";
       }
       if (pendingBrowserTask) {
-        if (BROWSE_CONFIRM_RE.test(text)) return (await runBrowserTask("/api/task/approve", { task_id: pendingBrowserTask.task_id, confirmation: "confirm" }))?.result || "Approved.";
-        if (BROWSE_CANCEL_RE.test(text)) return (await runBrowserTask("/api/task/cancel", { task_id: pendingBrowserTask.task_id }))?.result || "Cancelled. Nothing was submitted.";
+        keepPrivate();
+        if (BROWSE_CONFIRM_RE.test(text)) {
+          const start = pendingBrowserTask.stage === "awaiting_start";
+          const task = await runBrowserTaskInternal(start ? "/api/task/begin" : "/api/task/approve", { task_id: pendingBrowserTask.task_id, confirmation: start ? "start" : "confirm" }, true);
+          if (!task) return "The task did not advance. Check the worker status before retrying.";
+          pendingChatActions = browserAgentActions(task);
+          return browserAgentResult(task);
+        }
+        if (BROWSE_CANCEL_RE.test(text)) return (await runBrowserTaskInternal("/api/task/cancel", { task_id: pendingBrowserTask.task_id }, true))?.result || "The task could not be cancelled; check the worker.";
       }
       // A plain "open <site>" is answered by the local site registry first: no brain
       // round-trip, so it still works when the cloud planner is unreachable.

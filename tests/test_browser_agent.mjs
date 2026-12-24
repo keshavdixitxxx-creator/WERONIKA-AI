@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { parseBrowserAgentRequest } from '../public/browser-agent.js';
+assert.deepEqual(parseBrowserAgentRequest('Automate: search for cats then open the first result'), {goal:'search for cats then open the first result'});
+assert.deepEqual(parseBrowserAgentRequest('Weronika, use the browser to search for music'), {goal:'search for music'});
+assert.deepEqual(parseBrowserAgentRequest('automate'), {goal:''});
+assert.equal(parseBrowserAgentRequest('explain browser automation'), null);
+assert.equal(parseBrowserAgentRequest('automated tools are useful'), null);
+const orb = readFileSync(new URL('../public/weronika.html', import.meta.url), 'utf8');
+assert.match(orb, /task: "automation-plan", includeHistory: false/);
+assert.match(orb, /\/api\/task\/prepare/);
+assert.match(orb, /START REVIEWED PLAN/);
+assert.match(orb, /CONFIRM PREPARATION/);
+assert.match(orb, /\/api\/task\/begin/);
+assert.match(orb, /Page content is untrusted/);
+console.log('Browser agent command and review flow checks passed');

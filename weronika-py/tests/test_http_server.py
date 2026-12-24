@@ -625,6 +625,32 @@ class LocalHttpServerTests(unittest.TestCase):
         self.assertEqual([call[0] for call in self.web.calls], ["search", "open_result", "read_page"])
         self.assertIn("Example", result["result"])
 
+    def test_reviewed_browser_agent_requires_origin_and_start_before_actions(self):
+        payload = {"message": "search and read", "steps": [{"action": "search", "target": "cats"}, {"action": "read_page"}]}
+        with self.assertRaises(urllib.error.HTTPError) as denied:
+            self.request("/api/task/prepare", payload)
+        self.assertEqual(denied.exception.code, 403)
+        self.assertEqual(self.web.calls, [])
+        with self.request("/api/task/prepare", payload, origin=self.base) as response:
+            planned = next(event["workflow"] for event in self.events(response) if event["type"] == "result")
+        self.assertEqual(planned["stage"], "awaiting_start")
+        self.assertEqual(self.web.calls, [])
+        with self.request("/api/task/begin", {"task_id": planned["task_id"], "confirmation": "start"}, origin=self.base) as response:
+            done = next(event["workflow"] for event in self.events(response) if event["type"] == "result")
+        self.assertEqual(done["stage"], "done")
+        self.assertEqual([call[0] for call in self.web.calls], ["search", "read_page"])
+
+    def test_reviewed_browser_agent_does_not_approve_missing_confirmation(self):
+        with self.request("/api/task/prepare", {"steps": [{"action": "comment", "target": "Hello"}]}, origin=self.base) as response:
+            planned = next(event["workflow"] for event in self.events(response) if event["type"] == "result")
+        with self.request("/api/task/begin", {"task_id": planned["task_id"], "confirmation": "start"}, origin=self.base) as response:
+            pending = next(event["workflow"] for event in self.events(response) if event["type"] == "result")
+        self.assertEqual(pending["stage"], "awaiting_preparation")
+        with self.request("/api/task/approve", {"task_id": pending["task_id"]}, origin=self.base) as response:
+            events = self.events(response)
+        self.assertTrue(any(event["type"] == "error" for event in events))
+        self.assertEqual(self.web.submitted, [])
+
     def test_comment_waits_for_approval_then_submits(self):
         with self.request(
             "/api/task/start",

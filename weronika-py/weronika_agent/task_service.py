@@ -73,21 +73,59 @@ class TaskService:
         self._notify(progress, self._plan_summary(task))
         return self.run(task.id, progress=progress)
 
+    def prepare(self, payload: dict[str, object], *, progress=None):
+        """Validate and store a plan without touching a browser or its session."""
+        steps, context = plan_from_payload(payload)
+        now = self._clock()
+        task = new_task(str(payload.get("message") or ""), steps, context, now)
+        task.review_before_draft = True
+        task.stage = "awaiting_start"
+        task.result = self._plan_summary(task) + "\nReview this plan. Nothing has run; choose Start or Cancel."
+        with self._lock:
+            self._expire(now)
+            self._tasks[task.id] = task
+            while len(self._tasks) > MAX_LIVE_TASKS:
+                self._tasks.pop(next(iter(self._tasks)))
+        self._notify(progress, task.result)
+        return task
+
+    def begin(self, task_id: str, confirmation: str, *, progress=None):
+        if str(confirmation or "").strip().casefold() != "start":
+            raise TaskError("Review the plan and choose Start first. Nothing was run.")
+        task = self._task(task_id)
+        with self._lock:
+            if task.stage != "awaiting_start":
+                raise TaskError("This plan is no longer waiting to start. Nothing was started.")
+            task.stage = "starting"
+        return self.run(task_id, progress=progress)
+
     # ------------------------------------------------------------------- run
 
     def run(self, task_id: str, *, progress: Callable[[str], None] | None = None):
         task = self._task(task_id)
         with self._lock:
-            if task.pending_index is not None:
+            if task.pending_index is not None or task.stage in {"awaiting_start", "cancelled", "expired", "failed", "done"}:
                 return task
             task.stage = "running"
         while task.cursor < len(task.steps):
+            with self._lock:
+                if task.stage != "running":
+                    return task
             index = task.cursor
             step = task.steps[index]
             target = resolve_target(step, task.context)
             self._notify(progress, f"Step {index + 1} of {len(task.steps)} · {ACTIONS[step.action].label}")
             try:
                 if step.needs_approval:
+                    if task.review_before_draft:
+                        with self._lock:
+                            task.stage = "awaiting_preparation"
+                            task.pending_index = index
+                            task.result = (f"Step {index + 1} needs permission to prepare {ACTIONS[step.action].label}. "
+                                           f"Requested text: {target or '(no text)'}. No action has been prepared or submitted. "
+                                           "Confirm to prepare, or cancel the task.")
+                        self._notify(progress, task.result)
+                        return task
                     detail = self._prepare(task, step, target)
                     with self._lock:
                         task.stage = "awaiting_approval"
@@ -111,6 +149,8 @@ class TaskService:
             with self._lock:
                 task.outcomes.append(outcome)
                 task.cursor = index + 1
+                if task.stage != "running":
+                    return task
             self._notify(progress, f"Step {index + 1} done · {outcome.detail}")
             self._absorbs_side_effect(task, step)
 
@@ -122,7 +162,7 @@ class TaskService:
 
     # ------------------------------------------------------------- approvals
 
-    def approve(self, task_id: str, phrase: str = "confirm", *, progress=None):
+    def approve(self, task_id: str, phrase: str, *, progress=None):
         cleaned = " ".join(str(phrase or "").casefold().split()).strip(".! ")
         if cleaned not in APPROVALS:
             raise TaskError("To submit that action, reply exactly ‘confirm’. Otherwise nothing is submitted.")
@@ -133,8 +173,28 @@ class TaskService:
             index = task.pending_index
             step = task.steps[index]
             target = resolve_target(step, task.context)
+            phase = task.stage
+            if phase not in {"awaiting_preparation", "awaiting_approval"}:
+                raise TaskError("This action is no longer waiting for approval.")
             task.stage = "running"
             task.pending_index = None
+        if phase == "awaiting_preparation":
+            try:
+                detail = self._prepare(task, step, target)
+            except Exception as exc:
+                with self._lock:
+                    task.stage = "failed"
+                    task.result = str(exc) or "The action could not be prepared."
+                raise TaskError(task.result) from exc
+            with self._lock:
+                if task.stage != "running":
+                    return task
+                task.stage = "awaiting_approval"
+                task.pending_index = index
+                task.result = (f"Step {index + 1} prepared: {detail} "
+                               "Review the visible page and exact action, then confirm again to submit or cancel.")
+            self._notify(progress, task.result)
+            return task
         try:
             outcome = self._adapter_for().submit_account_action(step.action, target)
         except Exception as exc:  # noqa: BLE001
@@ -149,12 +209,16 @@ class TaskService:
                 StepOutcome(index, step.action, "done", outcome.detail, url=getattr(task.page, "url", "") if task.page else "")
             )
             task.cursor = max(task.cursor, index + 1)
+            if task.stage != "running":
+                return task
         self._notify(progress, outcome.detail)
         return self.run(task_id, progress=progress)
 
     def cancel(self, task_id: str) -> AutomationTask:
         task = self._task(task_id)
         with self._lock:
+            if task.review_before_draft and task.stage in {"done", "cancelled", "expired", "failed"}:
+                raise TaskError("That task has already stopped; nothing else was changed.")
             task.stage = "cancelled"
             task.pending_index = None
             task.result = "Cancelled. Nothing further was typed or submitted."
@@ -178,7 +242,7 @@ class TaskService:
     def live(self) -> AutomationTask | None:
         with self._lock:
             self._expire(self._clock())
-            live = [task for task in self._tasks.values() if task.stage in {"running", "awaiting_approval"}]
+            live = [task for task in self._tasks.values() if task.stage in {"starting", "running", "awaiting_start", "awaiting_preparation", "awaiting_approval"}]
             return live[-1] if live else None
 
     # ---------------------------------------------------------------- helpers

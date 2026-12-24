@@ -8,6 +8,7 @@ did not approve in the orb first.
 from __future__ import annotations
 
 import os
+import ipaddress
 import re
 import shutil
 import subprocess
@@ -96,11 +97,25 @@ def find_browser(preferred: str = "") -> tuple[str, str] | None:
 
 
 def is_public_url(value: str) -> bool:
-    parsed = urlparse(value)
-    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+    try:
+        parsed = urlparse(value)
+        host = (parsed.hostname or "").rstrip(".").casefold()
+        if parsed.scheme not in {"http", "https"} or not host or parsed.username or parsed.password:
+            return False
+        if any(host == blocked or host.endswith(f".{blocked}") for blocked in _BLOCKED_HOSTS):
+            return False
+        if host.endswith((".local", ".internal", ".localhost", ".lan", ".home")) or "." not in host and ":" not in host:
+            return False
+        try:
+            return ipaddress.ip_address(host).is_global
+        except ValueError:
+            # Reject alternate numeric IPv4 spellings rather than interpreting them as DNS.
+            if re.fullmatch(r"[0-9.]+", host) or host.startswith("0x"):
+                return False
+            return True
+    except ValueError:
         return False
-    host = parsed.hostname.casefold()
-    return not any(host == blocked or host.endswith(f".{blocked}") for blocked in _BLOCKED_HOSTS)
+
 
 
 class BrowserTaskAdapter:
@@ -176,7 +191,7 @@ class BrowserTaskAdapter:
                 text = " ".join(anchor.inner_text(timeout=400).split())
             except Exception:
                 continue
-            if not href.startswith("http") or not text or len(text) < 3:
+            if not is_public_url(href) or not text or len(text) < 3:
                 continue
             if any(host in href for host in ("duckduckgo.com", "google.com/", "bing.com")):
                 continue
