@@ -211,6 +211,7 @@ class AutomationTask:
     page: PageReading | None = None
     pending_index: int | None = None
     result: str = ""
+    review_before_draft: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         pending = None
